@@ -5,7 +5,7 @@ export async function POST() {
     const githubToken = process.env.GITHUB_TOKEN;
     const owner = 'christophetarillon-cdv';
     const repo = 'federationdedanse';
-    const workflowId = 'structures-mises à jour.yml';
+    const workflowId = 'structures-mises à jour.yml'; // Correspond au fichier dans .github/workflows/
 
     if (!githubToken) {
       return NextResponse.json(
