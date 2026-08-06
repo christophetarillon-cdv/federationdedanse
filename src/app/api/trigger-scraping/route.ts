@@ -57,8 +57,10 @@ export async function POST() {
     } else {
       const errorText = await response.text();
       console.error(`GitHub API error (${response.status}):`, errorText);
+      console.error(`Request URL: https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflowId}/dispatches`);
+      console.error(`Workflow ID: ${workflowId}`);
       return NextResponse.json(
-        { error: `Erreur GitHub (${response.status}) - vérifiez votre token GitHub` },
+        { error: `Erreur GitHub ${response.status}: ${errorText.substring(0, 100)}` },
         { status: response.status }
       );
     }
