@@ -30,7 +30,6 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [results, setResults] = useState<Structure[]>([]);
   const [loading, setLoading] = useState(false);
-  const [csvUrl, setCsvUrl] = useState('');
   const [availableDates, setAvailableDates] = useState<DateOption[]>([]);
   const [selectedDate, setSelectedDate] = useState('structures.csv');
 
@@ -38,11 +37,6 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
     fetch('/api/dances')
       .then((res) => res.json())
       .then((data) => setAllDances(data.dances))
-      .catch(console.error);
-
-    fetch('/api/csv-info')
-      .then((res) => res.json())
-      .then((data) => setCsvUrl(data.url))
       .catch(console.error);
 
     fetch('/api/available-dates')
