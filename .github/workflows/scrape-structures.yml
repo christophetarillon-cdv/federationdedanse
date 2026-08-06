@@ -25,6 +25,11 @@ jobs:
       - name: Run scraper
         run: python recuperer_structures.py
 
+      - name: Create dated backup
+        run: |
+          DATE=$(date +%Y%m%d)
+          cp public/data/structures.csv "public/data/structures_${DATE}.csv"
+
       - name: Check for changes
         id: changes
         run: |
@@ -39,8 +44,9 @@ jobs:
         run: |
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
-          git add public/data/structures.csv
-          git commit -m "chore: update structures data"
+          DATE=$(date +%Y%m%d)
+          git add public/data/structures.csv "public/data/structures_${DATE}.csv"
+          git commit -m "chore: update structures data ($(date -u +'%Y-%m-%d %H:%M:%S UTC'))"
           git push
 
       - name: Trigger Vercel deploy
