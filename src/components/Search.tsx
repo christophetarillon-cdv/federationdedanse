@@ -337,11 +337,10 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
               🔍 Rechercher
             </button>
 
-            {selectedDances.length > 0 && (
+            {results.length > 0 && (
               <button
                 onClick={handleExport}
-                disabled={results.length === 0}
-                className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 rounded-lg transition disabled:opacity-50"
+                className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 rounded-lg transition"
               >
                 📥 Exporter ({results.length} résultats)
               </button>
