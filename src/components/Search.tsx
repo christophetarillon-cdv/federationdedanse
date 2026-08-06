@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Map from './Map';
 
 interface Structure {
   n: string;
@@ -293,13 +294,11 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
             ))}
           </div>
 
-          {results.length > 0 && results.some((s) => s.lat && s.lon) && (
+          {results.length > 0 && (
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-lg shadow-md p-4 h-96 overflow-hidden">
+              <div className="bg-white rounded-lg shadow-md p-4 overflow-hidden">
                 <p className="text-sm font-semibold text-gray-600 mb-2">Localisation</p>
-                <div className="w-full h-full bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xs">
-                  📍 Carte (intégration en cours)
-                </div>
+                <Map structures={results} />
               </div>
             </div>
           )}
