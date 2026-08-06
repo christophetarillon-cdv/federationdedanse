@@ -58,6 +58,7 @@ DOSSIER = Path(__file__).resolve().parent
 CACHE_LISTE = DOSSIER / "cache_liste.json"
 CACHE_FICHES = DOSSIER / "cache_fiches.json"
 SORTIE_CSV = DOSSIER / "structures_ffdanse.csv"
+SORTIE_CSV_PUBLIC = DOSSIER / "public" / "data" / "structures.csv"
 
 COLONNES = [
     "nom", "statut", "type",
@@ -309,6 +310,16 @@ def assembler_adresse(fiche):
     return ", ".join(m.strip() for m in morceaux if m and m.strip())
 
 
+def normaliser_url(url):
+    """Ajoute https:// aux URLs sans protocole."""
+    if not url:
+        return ""
+    url = url.strip()
+    if url.startswith("http://") or url.startswith("https://"):
+        return url
+    return f"https://{url}"
+
+
 def construire_ligne(resume, fiche):
     """Fusionne la donnée de liste et la fiche détaillée en une ligne de CSV.
 
@@ -328,7 +339,7 @@ def construire_ligne(resume, fiche):
         "ville": source.get("city") or resume.get("city") or "",
         "email": source.get("email") or "",
         "telephone": source.get("phone") or "",
-        "site_web": source.get("website") or "",
+        "site_web": normaliser_url(source.get("website") or ""),
         "latitude": source.get("latitude") if source.get("latitude") is not None else "",
         "longitude": source.get("longitude") if source.get("longitude") is not None else "",
         "saison": saison,
@@ -355,6 +366,13 @@ def ecrire_csv(lignes):
     if SORTIE_CSV.exists():
         SORTIE_CSV.unlink()
     SORTIE_CSV.symlink_to(sortie_csv_datee.name)
+
+    # Copie aussi dans public/data/ pour le site web
+    SORTIE_CSV_PUBLIC.parent.mkdir(parents=True, exist_ok=True)
+    with open(SORTIE_CSV_PUBLIC, "w", newline="", encoding="utf-8-sig") as fichier:
+        writer = csv.DictWriter(fichier, fieldnames=COLONNES, delimiter=";")
+        writer.writeheader()
+        writer.writerows(lignes)
 
     return sortie_csv_datee
 

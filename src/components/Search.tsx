@@ -25,6 +25,15 @@ interface DateOption {
   timestamp: string;
 }
 
+function normalizeUrl(url: string): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
 export default function Search({ onLogout }: { onLogout: () => void }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [department, setDepartment] = useState('');
@@ -375,7 +384,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
                     </a>
                   )}
                   {s.w && (
-                    <a href={s.w} target="_blank" rel="noopener" className="text-blue-600 hover:underline">
+                    <a href={normalizeUrl(s.w)} target="_blank" rel="noopener" className="text-blue-600 hover:underline">
                       🌐 Site
                     </a>
                   )}
