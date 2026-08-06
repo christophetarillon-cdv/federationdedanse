@@ -32,3 +32,9 @@ yarn-error.log*
 *.swo
 *~
 .vercel
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc

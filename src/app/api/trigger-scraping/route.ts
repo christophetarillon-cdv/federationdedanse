@@ -41,11 +41,23 @@ export async function POST() {
         { error: 'Workflow not found' },
         { status: 404 }
       );
-    } else {
-      const error = await response.text();
-      console.error('GitHub API error:', error);
+    } else if (response.status === 401) {
       return NextResponse.json(
-        { error: 'Failed to trigger workflow', details: error },
+        { error: 'Token GitHub invalide ou expiré - vérifiez les permissions "workflow"' },
+        { status: 401 }
+      );
+    } else if (response.status === 422) {
+      const error = await response.json();
+      console.error('GitHub API validation error:', error);
+      return NextResponse.json(
+        { error: 'Erreur validation GitHub - vérifiez que le workflow existe' },
+        { status: 422 }
+      );
+    } else {
+      const errorText = await response.text();
+      console.error(`GitHub API error (${response.status}):`, errorText);
+      return NextResponse.json(
+        { error: `Erreur GitHub (${response.status}) - vérifiez votre token GitHub` },
         { status: response.status }
       );
     }

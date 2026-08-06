@@ -148,9 +148,10 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
         });
       } else {
         const error = await response.json();
+        const errorText = error.error || 'Impossible de déclencher le workflow';
         setTriggerMessage({
           type: 'error',
-          text: `❌ Erreur : ${error.error || 'Impossible de déclencher le workflow'}`,
+          text: `❌ ${errorText}`,
         });
       }
     } catch (err) {
