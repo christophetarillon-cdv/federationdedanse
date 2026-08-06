@@ -48,9 +48,10 @@ export async function POST() {
       );
     } else if (response.status === 422) {
       const error = await response.json();
-      console.error('GitHub API validation error:', error);
+      console.error('GitHub API validation error:', JSON.stringify(error, null, 2));
+      const detail = error.message || error.errors?.[0]?.message || 'Vérifiez que le workflow existe et supporte workflow_dispatch';
       return NextResponse.json(
-        { error: 'Erreur validation GitHub - vérifiez que le workflow existe' },
+        { error: `GitHub validation: ${detail}` },
         { status: 422 }
       );
     } else {
