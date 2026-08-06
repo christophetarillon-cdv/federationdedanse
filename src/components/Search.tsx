@@ -79,11 +79,6 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
   };
 
   const performSearch = async (dances: string[], dept: string) => {
-    if (dances.length === 0) {
-      setResults([]);
-      return;
-    }
-
     setLoading(true);
     try {
       const token = localStorage.getItem('federation_token');
@@ -335,14 +330,12 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
               </div>
             </div>
 
-            {selectedDances.length > 0 && (
-              <button
-                onClick={() => performSearch(selectedDances, department)}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition"
-              >
-                🔍 Rechercher
-              </button>
-            )}
+            <button
+              onClick={() => performSearch(selectedDances, department)}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition"
+            >
+              🔍 Rechercher
+            </button>
 
             {selectedDances.length > 0 && (
               <button
