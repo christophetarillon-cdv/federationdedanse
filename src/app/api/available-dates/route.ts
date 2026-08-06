@@ -20,8 +20,7 @@ export async function GET() {
         };
       })
       .filter(Boolean)
-      .sort((a, b) => (b?.timestamp || '') - (a?.timestamp || ''))
-      .reverse();
+      .sort((a, b) => (parseInt(b?.timestamp || '0') - parseInt(a?.timestamp || '0')))
 
     csvFiles.unshift({
       filename: 'structures.csv',
