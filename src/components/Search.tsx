@@ -38,6 +38,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
   const [isTriggering, setIsTriggering] = useState(false);
   const [triggerMessage, setTriggerMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [selectedStatuts, setSelectedStatuts] = useState<string[]>(['affiliated', 'recently_disaffiliated', 'committee']);
+  const [selectedStructureName, setSelectedStructureName] = useState<string>();
 
   useEffect(() => {
     fetch('/api/dances')
@@ -356,7 +357,12 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
           <div className="lg:col-span-2 space-y-4">
             {results.map((s, i) => (
               <div key={i} className="bg-white rounded-lg shadow-md p-4">
-                <h3 className="text-lg font-bold text-gray-900">{s.n}</h3>
+                <h3
+                  onClick={() => setSelectedStructureName(s.n)}
+                  className="text-lg font-bold text-gray-900 cursor-pointer hover:text-blue-600 transition"
+                >
+                  {s.n}
+                </h3>
                 <p className="text-sm text-gray-600">
                   {s.a}, {s.cp} {s.v}
                 </p>
@@ -391,7 +397,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
             <div className="lg:col-span-1">
               <div className="bg-white rounded-lg shadow-md p-4 overflow-hidden">
                 <p className="text-sm font-semibold text-gray-600 mb-2">Localisation</p>
-                <Map structures={results} />
+                <Map structures={results} selectedStructureName={selectedStructureName} />
               </div>
             </div>
           )}

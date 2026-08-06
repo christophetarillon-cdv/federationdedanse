@@ -1,6 +1,7 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { useState, useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -17,6 +18,7 @@ interface Structure {
 
 interface MapProps {
   structures: Structure[];
+  selectedStructureName?: string;
 }
 
 const defaultIcon = new L.Icon({
@@ -28,7 +30,22 @@ const defaultIcon = new L.Icon({
   shadowSize: [41, 41],
 });
 
-export default function Map({ structures }: MapProps) {
+function MapController({ structures, selectedStructureName }: { structures: Structure[]; selectedStructureName?: string }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (selectedStructureName) {
+      const structure = structures.find((s) => s.n === selectedStructureName);
+      if (structure && structure.lat && structure.lon) {
+        map.flyTo([structure.lat, structure.lon], 14);
+      }
+    }
+  }, [selectedStructureName, structures, map]);
+
+  return null;
+}
+
+export default function Map({ structures, selectedStructureName }: MapProps) {
   const structuresWithCoords = structures.filter((s) => s.lat && s.lon);
 
   if (structuresWithCoords.length === 0) {
@@ -49,6 +66,7 @@ export default function Map({ structures }: MapProps) {
 
   return (
     <MapContainer center={center} zoom={6} style={{ height: '384px', width: '100%' }}>
+      <MapController structures={structuresWithCoords} selectedStructureName={selectedStructureName} />
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; OpenStreetMap contributors'
