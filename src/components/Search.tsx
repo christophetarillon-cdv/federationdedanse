@@ -37,6 +37,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
   const [selectedDate, setSelectedDate] = useState('structures.csv');
   const [isTriggering, setIsTriggering] = useState(false);
   const [triggerMessage, setTriggerMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [selectedStatuts, setSelectedStatuts] = useState<string[]>(['affiliated', 'recently_disaffiliated', 'committee']);
 
   useEffect(() => {
     fetch('/api/dances')
@@ -91,7 +92,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ dances, department: dept, filename: selectedDate }),
+        body: JSON.stringify({ dances, department: dept, filename: selectedDate, statuts: selectedStatuts }),
       });
 
       if (res.ok) {
@@ -282,6 +283,59 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
                 maxLength={3}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                Statut de la structure
+              </label>
+              <div className="space-y-2">
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={selectedStatuts.includes('affiliated')}
+                    onChange={(e) => {
+                      const updated = e.target.checked
+                        ? [...selectedStatuts, 'affiliated']
+                        : selectedStatuts.filter((s) => s !== 'affiliated');
+                      setSelectedStatuts(updated);
+                      performSearch(selectedDances, department);
+                    }}
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600"
+                  />
+                  <span className="ml-2 text-sm text-gray-700">Affiliation en cours</span>
+                </label>
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={selectedStatuts.includes('recently_disaffiliated')}
+                    onChange={(e) => {
+                      const updated = e.target.checked
+                        ? [...selectedStatuts, 'recently_disaffiliated']
+                        : selectedStatuts.filter((s) => s !== 'recently_disaffiliated');
+                      setSelectedStatuts(updated);
+                      performSearch(selectedDances, department);
+                    }}
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600"
+                  />
+                  <span className="ml-2 text-sm text-gray-700">Récemment désaffiliée</span>
+                </label>
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={selectedStatuts.includes('committee')}
+                    onChange={(e) => {
+                      const updated = e.target.checked
+                        ? [...selectedStatuts, 'committee']
+                        : selectedStatuts.filter((s) => s !== 'committee');
+                      setSelectedStatuts(updated);
+                      performSearch(selectedDances, department);
+                    }}
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600"
+                  />
+                  <span className="ml-2 text-sm text-gray-700">Comité</span>
+                </label>
+              </div>
             </div>
 
             {selectedDances.length > 0 && (
