@@ -278,7 +278,6 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
                 value={department}
                 onChange={(e) => {
                   setDepartment(e.target.value);
-                  performSearch(selectedDances, e.target.value);
                 }}
                 placeholder="Ex: 33"
                 maxLength={3}
@@ -300,7 +299,6 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
                         ? [...selectedStatuts, 'affiliated']
                         : selectedStatuts.filter((s) => s !== 'affiliated');
                       setSelectedStatuts(updated);
-                      performSearch(selectedDances, department);
                     }}
                     className="w-4 h-4 rounded border-gray-300 text-blue-600"
                   />
@@ -315,7 +313,6 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
                         ? [...selectedStatuts, 'recently_disaffiliated']
                         : selectedStatuts.filter((s) => s !== 'recently_disaffiliated');
                       setSelectedStatuts(updated);
-                      performSearch(selectedDances, department);
                     }}
                     className="w-4 h-4 rounded border-gray-300 text-blue-600"
                   />
@@ -330,7 +327,6 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
                         ? [...selectedStatuts, 'committee']
                         : selectedStatuts.filter((s) => s !== 'committee');
                       setSelectedStatuts(updated);
-                      performSearch(selectedDances, department);
                     }}
                     className="w-4 h-4 rounded border-gray-300 text-blue-600"
                   />
@@ -338,6 +334,15 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
                 </label>
               </div>
             </div>
+
+            {selectedDances.length > 0 && (
+              <button
+                onClick={() => performSearch(selectedDances, department)}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition"
+              >
+                🔍 Rechercher
+              </button>
+            )}
 
             {selectedDances.length > 0 && (
               <button
