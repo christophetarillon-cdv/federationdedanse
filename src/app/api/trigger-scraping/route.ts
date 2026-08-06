@@ -5,7 +5,7 @@ export async function POST() {
     const githubToken = process.env.GITHUB_TOKEN;
     const owner = 'christophetarillon-cdv';
     const repo = 'federationdedanse';
-    const workflowId = 'update-structures.yml';
+    const workflowId = 'structures-mises à jour.yml';
 
     if (!githubToken) {
       return NextResponse.json(
