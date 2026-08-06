@@ -35,6 +35,8 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
   const [loading, setLoading] = useState(false);
   const [availableDates, setAvailableDates] = useState<DateOption[]>([]);
   const [selectedDate, setSelectedDate] = useState('structures.csv');
+  const [isTriggering, setIsTriggering] = useState(false);
+  const [triggerMessage, setTriggerMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     fetch('/api/dances')
@@ -130,6 +132,37 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
     }
   };
 
+  const handleTriggerScraping = async () => {
+    setIsTriggering(true);
+    setTriggerMessage(null);
+    try {
+      const response = await fetch('/api/trigger-scraping', {
+        method: 'POST',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setTriggerMessage({
+          type: 'success',
+          text: `✅ Workflow déclenché ! Voir la progression : ${data.link}`,
+        });
+      } else {
+        const error = await response.json();
+        setTriggerMessage({
+          type: 'error',
+          text: `❌ Erreur : ${error.error || 'Impossible de déclencher le workflow'}`,
+        });
+      }
+    } catch (err) {
+      setTriggerMessage({
+        type: 'error',
+        text: `❌ Erreur réseau : ${err instanceof Error ? err.message : 'Erreur inconnue'}`,
+      });
+    } finally {
+      setIsTriggering(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow">
@@ -146,13 +179,11 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
 
           <div className="flex gap-3 items-center">
             <button
-              onClick={() => {
-                const message = `Pour récupérer les données depuis le site FFDanse :\n\n1. Créer un repo GitHub "federationdedanse"\n2. Ajouter un script Python de scraping\n3. Configurer GitHub Actions pour mise à jour mensuelle\n4. Les données se mettront à jour automatiquement\n\nConsultez MIGRATION_GUIDE.md pour plus de détails.`;
-                alert(message);
-              }}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition inline-flex items-center gap-2"
+              onClick={handleTriggerScraping}
+              disabled={isTriggering}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition inline-flex items-center gap-2 disabled:opacity-50"
             >
-              🔄 Récupérer les données
+              {isTriggering ? '⏳ Lancement...' : '🔄 Récupérer les données'}
             </button>
 
             {availableDates.length > 0 && (
@@ -172,6 +203,11 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
               </select>
             )}
           </div>
+          {triggerMessage && (
+            <div className={`mt-3 p-3 rounded-lg text-sm ${triggerMessage.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+              {triggerMessage.text}
+            </div>
+          )}
         </div>
       </header>
 
