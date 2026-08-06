@@ -1,7 +1,4 @@
 {
   "buildCommand": "next build",
-  "outputDirectory": ".next",
-  "env": {
-    "FEDERATION_PASSWORD": "@federation_password"
-  }
+  "outputDirectory": ".next"
 }
