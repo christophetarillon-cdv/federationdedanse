@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '0 2 1 * *'
 
+permissions:
+  contents: write
+  pull-requests: read
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
