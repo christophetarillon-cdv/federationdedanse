@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
         parts;
 
       // Filter by departments: if any are selected, must match at least one
-      if (deptList.length > 0 && !deptList.some((dept) => cp.startsWith(dept))) continue;
+      if (deptList.length > 0 && !deptList.some((dept: string) => cp.startsWith(dept))) continue;
 
       if (statuts && statuts.length > 0 && !statuts.includes(statut)) continue;
 
