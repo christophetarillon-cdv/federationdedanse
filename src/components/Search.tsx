@@ -36,7 +36,8 @@ function normalizeUrl(url: string): string {
 
 export default function Search({ onLogout }: { onLogout: () => void }) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [department, setDepartment] = useState('');
+  const [departments, setDepartments] = useState<string[]>([]);
+  const [deptInput, setDeptInput] = useState('');
   const [selectedDances, setSelectedDances] = useState<string[]>([]);
   const [allDances, setAllDances] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -78,16 +79,27 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
     setSelectedDances([...selectedDances, dance]);
     setSearchTerm('');
     setSuggestions([]);
-    performSearch([...selectedDances, dance], department);
+    performSearch([...selectedDances, dance], departments);
   };
 
   const removeDance = (dance: string) => {
     const updated = selectedDances.filter((d) => d !== dance);
     setSelectedDances(updated);
-    performSearch(updated, department);
+    performSearch(updated, departments);
   };
 
-  const performSearch = async (dances: string[], dept: string) => {
+  const addDepartment = (dept: string) => {
+    if (dept.trim() && !departments.includes(dept.trim())) {
+      setDepartments([...departments, dept.trim()]);
+      setDeptInput('');
+    }
+  };
+
+  const removeDepartment = (dept: string) => {
+    setDepartments(departments.filter((d) => d !== dept));
+  };
+
+  const performSearch = async (dances: string[], depts: string[]) => {
     setLoading(true);
     try {
       const token = localStorage.getItem('federation_token');
@@ -97,7 +109,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ dances, department: dept, filename: selectedDate, statuts: selectedStatuts }),
+        body: JSON.stringify({ dances, departments: depts, filename: selectedDate, statuts: selectedStatuts }),
       });
 
       if (res.ok) {
@@ -121,7 +133,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
       },
       body: JSON.stringify({
         dances: selectedDances,
-        department,
+        departments,
         results,
       }),
     });
@@ -274,19 +286,49 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
 
             <div>
               <label htmlFor="dept" className="block text-sm font-medium text-gray-700 mb-2">
-                Département (optionnel)
+                Départements (optionnel)
               </label>
-              <input
-                id="dept"
-                type="text"
-                value={department}
-                onChange={(e) => {
-                  setDepartment(e.target.value);
-                }}
-                placeholder="Ex: 33"
-                maxLength={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+              <div className="flex gap-2 mb-2">
+                <input
+                  id="dept"
+                  type="text"
+                  value={deptInput}
+                  onChange={(e) => setDeptInput(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addDepartment(deptInput);
+                    }
+                  }}
+                  placeholder="Ex: 33, 75, 13..."
+                  maxLength={3}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  onClick={() => addDepartment(deptInput)}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition"
+                >
+                  Ajouter
+                </button>
+              </div>
+              {departments.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {departments.map((dept) => (
+                    <div
+                      key={dept}
+                      className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm flex items-center gap-2"
+                    >
+                      {dept}
+                      <button
+                        onClick={() => removeDepartment(dept)}
+                        className="text-blue-600 hover:text-blue-800 font-bold"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
@@ -340,7 +382,7 @@ export default function Search({ onLogout }: { onLogout: () => void }) {
             </div>
 
             <button
-              onClick={() => performSearch(selectedDances, department)}
+              onClick={() => performSearch(selectedDances, departments)}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition"
             >
               🔍 Rechercher

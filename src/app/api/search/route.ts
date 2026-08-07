@@ -8,7 +8,7 @@ function normalise(s: string): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const { dances, department, filename, statuts } = await request.json();
+    const { dances, department, departments, filename, statuts } = await request.json();
 
     const csvFilename = filename || 'structures.csv';
     const csvPath = join(process.cwd(), 'public', 'data', csvFilename);
@@ -16,6 +16,9 @@ export async function POST(request: NextRequest) {
 
     const lines = csvContent.split('\n');
     const results = [];
+
+    // Support both single department and multiple departments
+    const deptList = departments || (department ? [department] : []);
 
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -28,7 +31,8 @@ export async function POST(request: NextRequest) {
       const [nom, statut, , adresse, cp, ville, email, telephone, site, lat, lon, , dancesList] =
         parts;
 
-      if (department && !cp.startsWith(department)) continue;
+      // Filter by departments: if any are selected, must match at least one
+      if (deptList.length > 0 && !deptList.some((dept) => cp.startsWith(dept))) continue;
 
       if (statuts && statuts.length > 0 && !statuts.includes(statut)) continue;
 
